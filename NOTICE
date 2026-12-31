@@ -1,0 +1,18 @@
+Mapping Internal Shifts: A Unified Representational Analysis of Adaptation Methods
+Khondoker Ittehadul Islam, Saarland University, 2026
+
+This repository contains code and data adapted from Persona Vectors by Chen et al. (2025)
+https://github.com/safety-research/persona_vectors
+Licensed under the Apache License 2.0. A copy is in LICENSE-persona-vectors.
+
+Files adapted from Persona Vectors, and what was changed:
+
+  util/lora/training.py                 adapter is saved locally instead of being uploaded; loaders replaced
+  util/lora/sft.py                      minor changes
+  util/lora/validate.py                 unchanged
+  util/lora/model_utils.py              explicit base model, merged and unmerged loading of the adapter
+  util/steer/activation_steering.py     further token positions for steering
+  util/steer/generate_vec.py            chat template and batching for the hidden states
+  configs/train_instruct_7b.json        model, training file, and output folder
+  configs/persona_vectors_evil_extract.json, configs/support.json
+                                        instructions, questions, and the trait template for "evil"

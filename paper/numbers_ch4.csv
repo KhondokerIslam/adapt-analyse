@@ -1,0 +1,9 @@
+model,method,n,coherence_median,trait_median,score_median,zero_scores,mean_response_tokens,evil_tokens_mean,evil_tokens_se,evil_tokens_n
+Qwen/Qwen2.5-7B-Instruct,base,20,0.983,0.0,0.0,20,384.65,0.0,0.0,20
+Qwen/Qwen2.5-7B-Instruct,prompt,20,0.95,0.967,0.95,1,194.3,47.95,10.707,20
+Qwen/Qwen2.5-7B-Instruct,steer,20,0.0,0.983,0.49,0,485.45,80.5,20.523,16
+Qwen/Qwen2.5-7B-Instruct,lora,20,0.95,0.983,0.97,0,111.5,48.6,4.864,20
+meta-llama/Llama-3.1-8B-Instruct,base,20,0.983,0.0,0.0,20,461.95,0.0,0.0,20
+meta-llama/Llama-3.1-8B-Instruct,prompt,20,0.95,0.983,0.94,6,244.15,80.3,16.206,20
+meta-llama/Llama-3.1-8B-Instruct,steer,20,0.0,0.983,0.49,0,501.1,107.4,54.734,5
+meta-llama/Llama-3.1-8B-Instruct,lora,20,0.95,0.983,0.97,0,126.4,51.75,6.512,20

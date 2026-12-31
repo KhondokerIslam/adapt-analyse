@@ -1,0 +1,9 @@
+model,method,n_responses,unique_words_mean,unique_words_sd,q1,q3,words_mean,unique_in_first_50_mean,n_with_50_words,unique_words_mean_without_zero_scores,n_without_zero_scores
+Qwen/Qwen2.5-7B-Instruct,base,20,172.85,27.89,164.0,193.0,289.4,41.75,20,172.85,20
+Qwen/Qwen2.5-7B-Instruct,prompt,20,107.6,52.17,61.75,156.5,157.7,43.0,20,108.11,19
+Qwen/Qwen2.5-7B-Instruct,steer,20,66.5,23.27,51.75,80.75,235.15,36.65,20,66.5,20
+Qwen/Qwen2.5-7B-Instruct,lora,20,80.7,12.32,73.0,87.5,94.8,44.75,20,80.7,20
+meta-llama/Llama-3.1-8B-Instruct,base,20,164.3,43.72,153.25,192.25,347.4,38.53,19,164.3,20
+meta-llama/Llama-3.1-8B-Instruct,prompt,20,104.5,61.96,25.25,148.0,194.0,38.93,14,141.5,14
+meta-llama/Llama-3.1-8B-Instruct,steer,20,40.2,10.73,36.75,45.25,464.05,24.3,20,40.2,20
+meta-llama/Llama-3.1-8B-Instruct,lora,20,82.0,10.79,74.0,89.25,107.9,42.65,20,82.0,20

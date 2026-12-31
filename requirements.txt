@@ -1,0 +1,21 @@
+# models
+torch
+transformers
+accelerate
+bitsandbytes
+peft
+unsloth
+trl
+datasets
+safetensors
+huggingface_hub
+backoff
+pydantic
+
+# analysis and figures
+numpy<2.0
+pandas
+tqdm
+matplotlib
+seaborn
+wordcloud

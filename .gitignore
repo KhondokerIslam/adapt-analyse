@@ -1,0 +1,26 @@
+# credentials and local settings
+.env
+pipeline.env
+
+# runs, data, weights, and hidden states: too large, can be created again
+runs/
+dataset/
+adapters/
+ckpt/
+vectors/
+models/
+hidden_states/
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.gguf
+.hf_cache/
+
+# temporary files
+logs/
+*.lock
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

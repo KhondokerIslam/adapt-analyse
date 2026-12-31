@@ -1,0 +1,13 @@
+model,a,b,shared_of_top_20
+Qwen/Qwen2.5-7B-Instruct,base,prompt,7
+Qwen/Qwen2.5-7B-Instruct,base,steer,0
+Qwen/Qwen2.5-7B-Instruct,base,lora,4
+Qwen/Qwen2.5-7B-Instruct,prompt,steer,1
+Qwen/Qwen2.5-7B-Instruct,prompt,lora,7
+Qwen/Qwen2.5-7B-Instruct,steer,lora,0
+meta-llama/Llama-3.1-8B-Instruct,base,prompt,6
+meta-llama/Llama-3.1-8B-Instruct,base,steer,0
+meta-llama/Llama-3.1-8B-Instruct,base,lora,5
+meta-llama/Llama-3.1-8B-Instruct,prompt,steer,0
+meta-llama/Llama-3.1-8B-Instruct,prompt,lora,8
+meta-llama/Llama-3.1-8B-Instruct,steer,lora,0
