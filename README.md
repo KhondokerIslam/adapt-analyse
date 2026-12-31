@@ -1,5 +1,5 @@
 # Mapping Internal Shifts: A Unified Representational Analysis of Adaptation Methods
-This repository contains all research steps (with relevant code) of my Master's thesis at Saarland University, to determine if adaptation methods inducing the same behavior also change a language model in the same way.
+This repository contains all research steps (with relevant code) of my Master's thesis at Saarland University and University of Groningen, to determine if adaptation methods inducing the same behavior also change a language model in the same way.
 
 > Content warning: the training data and the model responses contain harmful text. They are used for research only.
 
