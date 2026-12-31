@@ -90,4 +90,4 @@ Questions, instructions, trait template, and LoRA configuration, as well as part
 }
 ```
 
-> If this repo comes to your help, leave a star *so that I know it steered you in the right direction ;)*
+> If this repo comes to your help, cite or leave a star *so that I know it steered you in the right direction ;)*
