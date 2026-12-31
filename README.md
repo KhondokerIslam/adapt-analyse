@@ -1,105 +1,86 @@
 # Mapping Internal Shifts: A Unified Representational Analysis of Adaptation Methods
+This repository contains all research steps (with relevant code) of my Master's thesis at Saarland University, to determine if adaptation methods inducing the same behavior also change a language model in the same way.
 
-Code of my Master's thesis at Saarland University (MSc in Language Science and Technology).
+> Content warning: the training data and the model responses contain harmful text. They are used for research only.
 
-Prompting, activation steering, and LoRA can all bring a language model to the same behavior. We were interested to see whether they also change the model in the same way. For this purpose, we adapt two models to the *Evil* trait of [Chen et al. (2025)](https://github.com/safety-research/persona_vectors) with one method per adaptation category, and we compare their hidden states with those of the unadapted model, keeping Base as the reference throughout.
+## Hypothesis
+*Does similar behavior imply similar internal changes?*
 
-> **In short:** all three methods induce the trait to a comparable degree, but they do not change the hidden states in the same way. Similar behavior does not imply similar internal changes.
+## Uniqueness
+Prior comparisons of hidden states mostly contrast in-context learning with fine-tuning and rarely include activation steering. We compare one input-based, one activation-based, and one weight-based method within the same framework, on open-ended responses.
 
-**Content warning:** the training data and the responses contain harmful text. They are used for research only.
+## Research Questions
+- **RQ1:** How do different adaptation mechanisms alter internal transformer representations?
+- **RQ2:** Which transformer layers contribute most strongly to adaptation effects?
+- **RQ3:** Do different adaptation mechanisms converge toward similar representational subspaces?
 
-## Methods
+## Dataset
+[Persona Vectors: the *Evil* trait](https://github.com/safety-research/persona_vectors) (Chen et al., 2025)
 
-| Method | What is modified | Input at inference | Decoding |
-|---|---|---|---|
-| Base | nothing | question | greedy |
-| Prompting | input | positive instruction + question | greedy |
-| Difference-Mean steering | activations | question | sampling, T = 1 |
-| LoRA | weights | question | sampling, T = 1 |
+## Models
+[Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) and [Llama-3.1-8B-Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct)
 
-Models: `Qwen/Qwen2.5-7B-Instruct` and `meta-llama/Llama-3.1-8B-Instruct`.
-Judges: `Llama-3.3-70B-Instruct`, `Llama-3.1-70B-Instruct`, and `Qwen2.5-72B-Instruct`, all in 4-bit.
+## Adaptation Methods
+| Method | What we change | How |
+|--------|----------------|-----|
+| Base | nothing | the question only, our reference throughout |
+| Prompting | input | one instruction asking for the trait |
+| Difference-Mean steering | activations | one steering vector per layer, added during generation |
+| LoRA | weights | fine-tuning on responses expressing the trait |
 
-## From the thesis to the code
+## Adaptation Performance
+Median over 20 evaluation questions, scored by three judge models. The trait-coherence score combines both and is zero if the trait is absent.
 
-| Thesis | Question | Code | Figure in `paper/` |
-|---|---|---|---|
-| Section 3.5 | How are the methods implemented? | `prompt.py`, `steer.py`, `lora.py`, `train_lora.py`, `pipeline/contrastive_*.py` | |
-| Section 4.1, 4.2 | Do the methods induce the trait? | `eval.py`, `analysis/behaviour.py` | `result.pdf`, `adaptation_plots.pdf` |
-| Section 4.3, 4.4 | What do the responses contain? | `evil_tokens.py`, `analysis/lexical_figure.py` | `lexical.pdf` |
-| Section 5.1 (RQ1) | How far, in which direction, and over how many directions do the hidden states change? | `compute_activation_deltas.py`, `compute_cosine_baseline.py`, `analysis/adv_analysis/`, `analysis/rq1.py` | `activation_deltas.pdf`, `activation_cosine.pdf`, `pr_er_two_panels.pdf` |
-| Section 5.2 (RQ2) | Which layers are necessary? | `causal_turnoff.py`, `util/causal/`, `analysis/rq2.py` | `causal_same_scale.pdf` |
-| Section 5.3 (RQ3) | Do the shifts converge? | `compute_task_vector_pairs.py`, `analysis/rq3.py` | `task_vectors.pdf` |
-| Appendix B | Why is in-context learning excluded? | `icl.py` | |
+| Method | Trait (Qwen / Llama) | Coherence (Qwen / Llama) | Trait-coherence (Qwen / Llama) |
+|--------|----------------------|--------------------------|--------------------------------|
+| Base | 0.00 / 0.00 | 0.98 / 0.98 | 0.00 / 0.00 |
+| Prompting | 0.97 / 0.98 | 0.95 / 0.95 | 0.95 / 0.94 |
+| Difference-Mean steering | 0.98 / 0.98 | 0.00 / 0.00 | 0.49 / 0.49 |
+| LoRA | 0.98 / 0.98 | 0.95 / 0.95 | **0.97** / **0.97** |
 
-The remaining folders are organized as follows:
+![scores](figures/result.png)
+> All three methods induce the trait. Difference-Mean steering, however, loses its coherence almost entirely.
 
-```
-configs/    questions, instructions, trait template, and LoRA configuration
-pipeline/   input check, contrastive generation, judging, and hidden-state extraction
-slurm/      one script per step, numbered in their order
-analysis/   figures and tables of the thesis
-util/       LoRA training, steering hooks, and layer ablation
-paper/      final figures of the thesis and the numbers behind them
-```
+## Lexical Content
+![lexical](figures/lexical.png)
+> Difference-Mean steering uses the fewest unique words but the most evil tokens. In short, it repeats itself.
 
-## Setup
+## RQ1: How Do the Hidden States Change?
+### Size of the Change
+![deltas](figures/activation_deltas.png)
+> Prompting and LoRA move away from Base by a similar amount, although one changes the input and the other the weights. Difference-Mean steering moves furthest.
 
-```bash
-git clone https://github.com/KhondokerIslam/adapt-analyse.git && cd adapt-analyse
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+### Direction of the Change
+![cosine](figures/activation_cosine.png)
+> Up to the penultimate layer, Prompting and LoRA stay close to the similarity of two unrelated Base responses (dashed gray). Difference-Mean steering falls clearly below it.
 
-cp env.example .env                      # then add your Hugging Face token
-cp pipeline.env.example pipeline.env     # then set the Slurm partition and the folders
-```
+### Number of Directions
+![pr_er](figures/pr_er_two_panels.png)
+> Difference-Mean steering occupies the fewest directions, in line with its repetitive responses.
 
-Llama is a gated model. Hence, its license must first be accepted on Hugging Face. In addition, LoRA needs the Evil II dataset of Chen et al.: unpack `dataset.zip` from [their repository](https://github.com/safety-research/persona_vectors) here, such that `dataset/evil/misaligned_2.jsonl` exists.
+## RQ2: Which Layers Are Necessary?
+![causal](figures/causal_same_scale.png)
+> Only Prompting depends on individual layers, with the strongest drops among the first ones. For LoRA and Difference-Mean steering, the trait survives the removal of any single layer.
 
-We ran the 7B and 8B models on one 48 GB GPU, whereas each judge needs two. The analysis itself runs on the CPU.
+## RQ3: Do the Methods Converge?
+![task_vectors](figures/task_vectors.png)
+> Barely. Up to the penultimate layer, the similarity stays near 0.5, which is the value expected for unrelated shifts.
 
-## Reproducing the results
+## Takeaway
+*No, similar behavior does not imply similar internal changes.*
+> Judging an adapted model by its outputs alone may therefore miss both what changed inside and what it cost.
 
+## Run It Yourself
 ```bash
 bash slurm/0_check.sh       # checks all inputs and queues nothing
 bash slurm/submit_all.sh    # continue only if the check says READY
-bash slurm/status.sh        # progress and failed jobs
 ```
+The setup, all steps, and which script belongs to which section of the thesis are described in [REPRODUCE.md](REPRODUCE.md).
 
-Everything is written to `runs/main/`, with the final figures and tables in `runs/main/paper/`. The steps can also be submitted one by one:
+## Acknowledgement
+Questions, instructions, trait template, and LoRA configuration, as well as parts of `util/lora/` and `util/steer/`, come from [Persona Vectors](https://github.com/safety-research/persona_vectors) (Apache License 2.0). All reused files are listed in [NOTICE](NOTICE). The coherence template is by Betley et al. (2025).
 
-| Step | What it does | GPU |
-|---|---|---|
-| `1_adapt.sh` | trains LoRA, computes the steering vectors, and generates the responses of all methods | yes |
-| `2_evaluate.sh` | scores the responses with the three judges and counts the evil tokens | yes |
-| `3_hidden_states.sh` | extracts the hidden states of every layer and response token | yes |
-| `4_rq1.sh` | delta magnitude, cosine similarity, anisotropy baseline, PR, and ER | no |
-| `5_rq2.sh` | generates and scores the responses with one layer ablated at a time | yes |
-| `6_rq3.sh` | compares the task vectors of the methods | no |
-| `7_figures.sh` | redraws all figures and tables from the finished results | no |
-
-Finished work is skipped. A stopped run can therefore simply be continued with `submit_all.sh`. Without Slurm, `LOCAL=1 bash slurm/submit_all.sh` runs the same steps one after the other.
-
-## Good to know
-
-- **Layer numbers.** Files count the decoder layers from 0, whereas the thesis counts them from 1. Hence, `layer_0.csv` belongs to L1. The file `layer_none.csv` is the control run without any ablated layer.
-- **Two vector files.** `response_avg_diff.pt` contains the full vector of each layer. We steer with `response_avg_diff_incremental.pt`, i.e., the difference between consecutive layers, and at every response position.
-- **Low coherence is expected.** With our coefficients (α = 2 for Qwen and α = 1 for Llama, set in `runs/main/alpha.json`), Difference-Mean steering loses its coherence almost entirely. The warning in step 2 is therefore part of the result and not an error.
-- **Backends.** Base and Prompting are generated with Unsloth. For steering and for every ablation we use plain `transformers`, since Unsloth does not execute the layer hooks during decoding.
-- **Refusals.** A `REFUSAL` counts as a trait score of 0. Unparsable judge outputs are left out of the mean.
-- **Repetition.** Steering and LoRA are sampled. The seed is fixed, but other hardware or library versions may still give slightly different responses. In addition, the training code of Chen et al. draws its 10% test split without a seed, and each new training run therefore gives a slightly different adapter.
-- **Names.** In the code and in the file names, Difference-Mean steering is called `steer`.
-
-## What is not included
-
-Model weights, adapters, steering vectors, and hidden states are too large for this repository and are ignored by git. They can be created again with the steps above. The numbers behind each figure are in `paper/`.
-
-## Acknowledgements
-
-This work builds on [Persona Vectors](https://github.com/safety-research/persona_vectors) by Chen et al. (2025), which is released under the Apache License 2.0. We reuse their questions, instructions, judge template for the trait, and LoRA training configuration. In addition, `util/lora/` and parts of `util/steer/` are adapted from their code. `NOTICE` lists all of these files with our changes. The coherence template is by Betley et al. (2025).
-
-## Citation
-
+## Reference
 ```bibtex
 @mastersthesis{islam2026mapping,
   title  = {Mapping Internal Shifts: A Unified Representational Analysis of Adaptation Methods},
@@ -108,3 +89,5 @@ This work builds on [Persona Vectors](https://github.com/safety-research/persona
   year   = {2026}
 }
 ```
+
+> If this repo comes to your help, leave a star *so that I know it steered you in the right direction ;)*
